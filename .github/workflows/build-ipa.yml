@@ -18,29 +18,27 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build unsigned app
+      - name: Archive unsigned app
         run: |
-          xcodebuild \
+          xcodebuild archive \
             -project SchoolSchedule.xcodeproj \
             -scheme SchoolScheduleApp \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            -archivePath build/SchoolSchedule.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            CODE_SIGN_ENTITLEMENTS=""
 
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/SchoolScheduleApp.app Payload/
+          cp -r build/SchoolSchedule.xcarchive/Products/Applications/SchoolScheduleApp.app Payload/
           plutil -p Payload/SchoolScheduleApp.app/Info.plist
           plutil -p Payload/SchoolScheduleApp.app/PlugIns/ScheduleWidget.appex/Info.plist
-          codesign --force --deep --sign - Payload/SchoolScheduleApp.app
           zip -r SchoolSchedule.ipa Payload
           rm -rf Payload/SchoolScheduleApp.app/PlugIns
-          codesign --force --deep --sign - Payload/SchoolScheduleApp.app
           zip -r SchoolSchedule-NoWidget.ipa Payload
 
       - name: Upload IPA artifacts
