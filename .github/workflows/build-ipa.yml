@@ -35,6 +35,7 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/SchoolScheduleApp.app Payload/
+          codesign --force --deep --sign - Payload/SchoolScheduleApp.app
           zip -r SchoolSchedule.ipa Payload
 
       - name: Upload IPA artifact
