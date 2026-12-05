@@ -9,6 +9,7 @@ struct ScheduleView: View {
         return (1...6).contains(wd) ? wd : 1
     }()
     @State private var showAddLesson = false
+    @State private var editingLesson: Lesson?
     @State private var showImportSheet = false
     @State private var importText = ""
     @State private var importError = false
@@ -48,7 +49,12 @@ struct ScheduleView: View {
                 } else {
                     List {
                         ForEach(Array(dayLessons.enumerated()), id: \.element.id) { index, lesson in
-                            LessonRow(lesson: lesson)
+                            Button {
+                                editingLesson = lesson
+                            } label: {
+                                LessonRow(lesson: lesson)
+                            }
+                            .buttonStyle(.plain)
 
                             if index + 1 < dayLessons.count,
                                let end = lesson.endMinutes,
@@ -85,6 +91,14 @@ struct ScheduleView: View {
                 AddLessonSheet(weekday: selectedWeekday, nextNumber: (dayLessons.last?.number ?? 0) + 1) { newLesson in
                     store.lessons.append(newLesson)
                     notifications.rescheduleAll(lessons: store.lessons, settings: store.notificationSettings)
+                }
+            }
+            .sheet(item: $editingLesson) { lesson in
+                EditLessonSheet(lesson: lesson) { updated in
+                    if let idx = store.lessons.firstIndex(where: { $0.id == updated.id }) {
+                        store.lessons[idx] = updated
+                        notifications.rescheduleAll(lessons: store.lessons, settings: store.notificationSettings)
+                    }
                 }
             }
             .sheet(isPresented: $showImportSheet) {
@@ -328,6 +342,61 @@ private struct AddLessonSheet: View {
                             endTime: endTime
                         )
                         onSave(lesson)
+                        dismiss()
+                    }
+                    .disabled(subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+}
+
+private struct EditLessonSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let original: Lesson
+    @State private var number: Int
+    @State private var subject: String
+    @State private var room: String
+    @State private var startTime: String
+    @State private var endTime: String
+    let onSave: (Lesson) -> Void
+
+    init(lesson: Lesson, onSave: @escaping (Lesson) -> Void) {
+        self.original = lesson
+        self._number = State(initialValue: lesson.number)
+        self._subject = State(initialValue: lesson.subject)
+        self._room = State(initialValue: lesson.room)
+        self._startTime = State(initialValue: lesson.startTime)
+        self._endTime = State(initialValue: lesson.endTime)
+        self.onSave = onSave
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Stepper("Урок № \(number)", value: $number, in: 1...12)
+                TextField("Предмет", text: $subject)
+                TextField("Кабинет (необязательно)", text: $room)
+                TextField("Начало (ЧЧ:ММ)", text: $startTime)
+                    .keyboardType(.numbersAndPunctuation)
+                TextField("Конец (ЧЧ:ММ)", text: $endTime)
+                    .keyboardType(.numbersAndPunctuation)
+            }
+            .navigationTitle("Изменить урок")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Отмена") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Сохранить") {
+                        var updated = original
+                        updated.number = number
+                        updated.subject = subject.trimmingCharacters(in: .whitespacesAndNewlines)
+                        updated.room = room.trimmingCharacters(in: .whitespacesAndNewlines)
+                        updated.startTime = startTime
+                        updated.endTime = endTime
+                        onSave(updated)
                         dismiss()
                     }
                     .disabled(subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
