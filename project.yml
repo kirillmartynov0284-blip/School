@@ -12,11 +12,6 @@ targets:
     sources:
       - path: SchoolScheduleApp
       - path: Shared
-    entitlements:
-      path: SchoolScheduleApp/SchoolScheduleApp.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.school.schedule9e
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.school.schedule9e.app
@@ -38,11 +33,6 @@ targets:
     sources:
       - path: ScheduleWidget
       - path: Shared
-    entitlements:
-      path: ScheduleWidget/ScheduleWidget.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.school.schedule9e
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.school.schedule9e.app.widget
