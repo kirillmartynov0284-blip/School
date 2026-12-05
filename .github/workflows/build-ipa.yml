@@ -20,26 +20,45 @@ jobs:
 
       - name: Archive unsigned app
         run: |
+          set -euo pipefail
           xcodebuild archive \
             -project SchoolSchedule.xcodeproj \
             -scheme SchoolScheduleApp \
             -configuration Release \
             -sdk iphoneos \
             -archivePath build/SchoolSchedule.xcarchive \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGN_ENTITLEMENTS=""
+            CODE_SIGNING_ALLOWED=NO
 
-      - name: Package IPA
+      - name: Validate archive and package IPAs
         run: |
-          mkdir -p Payload
-          cp -r build/SchoolSchedule.xcarchive/Products/Applications/SchoolScheduleApp.app Payload/
-          plutil -p Payload/SchoolScheduleApp.app/Info.plist
-          plutil -p Payload/SchoolScheduleApp.app/PlugIns/ScheduleWidget.appex/Info.plist
-          zip -r SchoolSchedule.ipa Payload
-          rm -rf Payload/SchoolScheduleApp.app/PlugIns
-          zip -r SchoolSchedule-NoWidget.ipa Payload
+          set -euo pipefail
+          APP="build/SchoolSchedule.xcarchive/Products/Applications/SchoolScheduleApp.app"
+          test -d "$APP"
+          test -x "$APP/SchoolScheduleApp"
+          test -d "$APP/PlugIns/ScheduleWidget.appex"
+          APP_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          EXTENSION="$APP/PlugIns/ScheduleWidget.appex"
+          EXTENSION_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$EXTENSION/Info.plist")
+          EXTENSION_POINT=$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$EXTENSION/Info.plist")
+          test "$EXTENSION_ID" = "$APP_ID.widget"
+          test "$EXTENSION_POINT" = 'com.apple.widgetkit-extension'
+          test -x "$EXTENSION/ScheduleWidget"
+
+          mkdir -p package/widget/Payload package/no-widget/Payload
+          ditto "$APP" package/widget/Payload/SchoolScheduleApp.app
+          ditto "$APP" package/no-widget/Payload/SchoolScheduleApp.app
+          rm -rf package/no-widget/Payload/SchoolScheduleApp.app/PlugIns
+          (cd package/widget && ditto -c -k --sequesterRsrc --keepParent Payload ../../SchoolSchedule.ipa)
+          (cd package/no-widget && ditto -c -k --sequesterRsrc --keepParent Payload ../../SchoolSchedule-NoWidget.ipa)
+          unzip -t SchoolSchedule.ipa
+          unzip -t SchoolSchedule-NoWidget.ipa
+          unzip -Z1 SchoolSchedule.ipa > build/widget-ipa-files.txt
+          unzip -Z1 SchoolSchedule-NoWidget.ipa > build/no-widget-ipa-files.txt
+          grep -Fxq 'Payload/SchoolScheduleApp.app/PlugIns/ScheduleWidget.appex/ScheduleWidget' build/widget-ipa-files.txt
+          if grep -q 'PlugIns/ScheduleWidget.appex' build/no-widget-ipa-files.txt; then
+            echo 'No-widget IPA unexpectedly contains the widget extension' >&2
+            exit 1
+          fi
 
       - name: Upload IPA artifacts
         uses: actions/upload-artifact@v4
@@ -48,3 +67,4 @@ jobs:
           path: |
             SchoolSchedule.ipa
             SchoolSchedule-NoWidget.ipa
+          if-no-files-found: error
