@@ -34,11 +34,19 @@ targets:
     sources:
       - path: ScheduleWidget
       - path: Shared
+    info:
+      path: ScheduleWidget/Info.plist
+      properties:
+        CFBundleDisplayName: "Виджет расписания"
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        MinimumOSVersion: "17.0"
+        UIDeviceFamily: [1]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.school.schedule9e.app.widget
-        INFOPLIST_FILE: ScheduleWidget/Info.plist
-        GENERATE_INFOPLIST_FILE: NO
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""

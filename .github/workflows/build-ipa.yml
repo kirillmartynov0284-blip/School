@@ -35,6 +35,8 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/SchoolScheduleApp.app Payload/
+          plutil -p Payload/SchoolScheduleApp.app/Info.plist
+          plutil -p Payload/SchoolScheduleApp.app/PlugIns/ScheduleWidget.appex/Info.plist
           codesign --force --deep --sign - Payload/SchoolScheduleApp.app
           zip -r SchoolSchedule.ipa Payload
           rm -rf Payload/SchoolScheduleApp.app/PlugIns
