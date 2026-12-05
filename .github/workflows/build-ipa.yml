@@ -37,9 +37,14 @@ jobs:
           cp -r build/Build/Products/Release-iphoneos/SchoolScheduleApp.app Payload/
           codesign --force --deep --sign - Payload/SchoolScheduleApp.app
           zip -r SchoolSchedule.ipa Payload
+          rm -rf Payload/SchoolScheduleApp.app/PlugIns
+          codesign --force --deep --sign - Payload/SchoolScheduleApp.app
+          zip -r SchoolSchedule-NoWidget.ipa Payload
 
-      - name: Upload IPA artifact
+      - name: Upload IPA artifacts
         uses: actions/upload-artifact@v4
         with:
           name: SchoolSchedule-IPA
-          path: SchoolSchedule.ipa
+          path: |
+            SchoolSchedule.ipa
+            SchoolSchedule-NoWidget.ipa
