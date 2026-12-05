@@ -37,9 +37,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.school.schedule9e.app.widget
-        INFOPLIST_KEY_CFBundleDisplayName: "Виджет расписания"
-        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: "com.apple.widgetkit-extension"
-        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: ScheduleWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
