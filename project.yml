@@ -1,0 +1,53 @@
+name: SchoolSchedule
+options:
+  bundleIdPrefix: com.school.schedule9e
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.4"
+
+targets:
+  SchoolScheduleApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: SchoolScheduleApp
+      - path: Shared
+    entitlements:
+      path: SchoolScheduleApp/SchoolScheduleApp.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.school.schedule9e
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.school.schedule9e.app
+        INFOPLIST_KEY_CFBundleDisplayName: "Расписание 9Е"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+    dependencies:
+      - target: ScheduleWidget
+
+  ScheduleWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ScheduleWidget
+      - path: Shared
+    entitlements:
+      path: ScheduleWidget/ScheduleWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.school.schedule9e
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.school.schedule9e.app.widget
+        INFOPLIST_KEY_CFBundleDisplayName: "Виджет расписания"
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: "com.apple.widgetkit-extension"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
